@@ -315,6 +315,7 @@ export function EncounterScreen() {
 
   const endConsultation = async () => {
     const conv = getExistingConversation(POLYCLINIC_BED_INDEX);
+    if (conv) store.recordTranscript(conv.getMessages());
     if (conv) {
       try {
         await conv.sayFarewell();
@@ -458,6 +459,7 @@ export function EncounterScreen() {
               //    finishes (RPC into voice worker → session.say → wait
               //    for status to leave 'speaking'). No extra padding here.
               const conv = getExistingConversation(POLYCLINIC_BED_INDEX);
+              if (conv) store.recordTranscript(conv.getMessages());
               if (conv) {
                 try {
                   await conv.sayFarewell();

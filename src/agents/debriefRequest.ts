@@ -73,8 +73,13 @@ export interface DebriefRequest {
     }>;
     submitted_diagnosis_id: string | null;
     diagnosis_was_correct: boolean | null;
+        /** The spoken consultation, oldest first. */
+    conversation_transcript: Array<{ speaker: 'doctor' | 'patient'; text: string }>;
   };
 }
+
+const MAX_TRANSCRIPT_TURNS = 120;
+const MAX_TURN_CHARS = 600;
 
 export function buildDebriefRequest(
   c: PatientCase,
@@ -152,6 +157,13 @@ export function buildDebriefRequest(
         patient.submittedDiagnosisId === null
           ? null
           : patient.submittedDiagnosisId === c.correctDiagnosisId,
+                conversation_transcript: (patient.transcript ?? [])
+        .filter((m) => m.content.trim().length > 0)
+        .slice(-MAX_TRANSCRIPT_TURNS)
+        .map((m) => ({
+          speaker: m.role === 'user' ? ('doctor' as const) : ('patient' as const),
+          text: m.content.trim().slice(0, MAX_TURN_CHARS),
+        })),
     },
   };
 }
@@ -166,6 +178,8 @@ export function debriefRequestToUserMessage(req: DebriefRequest): string {
     'The trainee has ended the encounter. Grade against the rubric and',
     'emit exactly one render_case_evaluation tool use. Use ONLY recIds',
     'from registry_slice.recommendations[].recId.',
+    'encounter_log.conversation_transcript is the spoken consultation: use it',
+    'as evidence for the data_gathering and interpersonal criteria.',
     '',
     '```json',
     JSON.stringify(req, null, 2),

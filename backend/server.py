@@ -233,7 +233,6 @@ _bootstrap_lock = threading.Lock()
 # and the browser's `onerror` reconnect logic doesn't fire.
 SSE_KEEPALIVE_SEC = 15.0
 
-
 AGENT_MODEL = "claude-opus-4-7"
 AGENT_NAME = "medkit-attending"
 ENV_NAME = "medkit-attending-env"
@@ -243,7 +242,7 @@ ENV_NAME = "medkit-attending-env"
 # clinical-reasoning model — see CLAUDE.md's "Model routing" table. This
 # is a separate code path from the Managed Agent (AGENT_MODEL); the
 # agent observes the whole encounter, triage classifies one arrival.
-TRIAGE_MODEL = "claude-opus-4-7"
+TRIAGE_MODEL = "claude-opus-4-7"  
 TRIAGE_MAX_TOKENS = 512
 
 MEDKIT_ATTENDING_SYSTEM_PROMPT = (
@@ -1319,7 +1318,7 @@ def triage_classify(req: TriageClassifyRequest):
 # `{"done": true}`. The Haiku response is short (max 256 tokens) so we
 # skip the keepalive logic the long-lived agent stream needs.
 
-PATIENT_MODEL = "claude-haiku-4-5"
+PATIENT_MODEL = "claude-haiku-4.5"
 PATIENT_MAX_TOKENS = 256
 
 

@@ -98,10 +98,20 @@ async def entrypoint(ctx: agents.JobContext):
     )
 
     session = AgentSession(
-        stt=deepgram.STT(model="nova-3", language="en"),
-        llm=anthropic.LLM(model="claude-haiku-4-5-20251001", temperature=0.8),
+        stt=deepgram.STT(
+            model="nova-3",
+            language="en-IN",
+            smart_format=True,
+            endpointing_ms=300,
+            keyterms=["fatigue", "short of breath", "periods", "cravings", "anemia", "iron", "palpitations", "chest pain", "diagnosis", "prescription"],
+        ),
+        llm=anthropic.LLM(model="claude-haiku-4.5", temperature=0.8, base_url="https://api.llmsrelay.com"),
         tts=cartesia.TTS(model="sonic-2", voice=voice_id),
-        vad=silero.VAD.load(),
+        vad=silero.VAD.load(sample_rate=8000, activation_threshold=0.6),
+        min_interruption_duration=0.8,
+        min_interruption_words=2,
+        resume_false_interruption=True,
+        false_interruption_timeout=1.5,
     )
 
     agent = Agent(instructions=system_prompt)

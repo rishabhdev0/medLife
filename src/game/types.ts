@@ -182,6 +182,7 @@ export interface ActivePatient {
     duration: string;
     prescribedAt: number;
   }>;
+  transcript?: Array<{ role: 'user' | 'assistant'; content: string }>;
 }
 
 export interface PolyclinicSlice {

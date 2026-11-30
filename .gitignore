@@ -52,3 +52,10 @@ tsconfig.tsbuildinfo
 .vibe/
 .windsurf/
 .zencoder/
+
+# Python extras
+__pycache__/
+*.pyc
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/

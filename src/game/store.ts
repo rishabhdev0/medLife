@@ -86,7 +86,12 @@ function hasEncounterActivity(p: ActivePatient): boolean {
     p.orderedTestIds.length > 0 ||
     p.givenTreatmentIds.length > 0 ||
     (p.prescriptions?.length ?? 0) > 0 ||
-    p.submittedDiagnosisId !== null
+    p.submittedDiagnosisId !== null ||
+    // A voice-only consultation still counts as a real encounter.
+    (p.transcript?.some(
+      (m) => m.role === "user" && m.content.trim().length > 0,
+    ) ??
+      false)
   );
 }
 
@@ -320,6 +325,13 @@ class Store {
     this.updatePolyclinicPatient((p) =>
       p.submittedDiagnosisId ? p : { ...p, submittedDiagnosisId: dxId },
     );
+
+    /** Capture the consultation transcript on the seated patient. */
+  recordTranscript = (messages: ReadonlyArray<{ role: 'user' | 'assistant'; content: string }>) =>
+    this.updatePolyclinicPatient((p) => ({
+      ...p,
+      transcript: messages.map((m) => ({ role: m.role, content: m.content })),
+    }));
 
   /** Rx tab: append a prescription line to the patient's record. */
   addPolyclinicPrescription = (rx: {
